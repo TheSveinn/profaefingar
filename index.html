@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="is">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163c37">
+  <meta name="description" content="Prófæfingar í verkefnastjórnun og greiningu ferla og kerfa. Veldu námskeið og opnaðu æfingavefinn.">
+  <title>Prófæfingar · Námskeiðsyfirlit</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 100%/1.6 "Segoe UI", Inter, Arial, sans-serif;
+      color: #183730;
+      background: #f4f7f3;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(66rem, calc(100% - 3rem)); margin: clamp(2rem, 8vw, 6rem) auto; }
+    h1, h2, p { margin: 0; }
+    h1, h2 { line-height: 1.12; letter-spacing: -.045em; }
+    h1 { font-size: clamp(2.7rem, 7vw, 5rem); font-weight: 660; }
+    h2 { font-size: clamp(1.65rem, 3vw, 2.1rem); font-weight: 650; }
+    header { border-top: 3px solid #206250; padding-top: clamp(1.5rem, 5vw, 3rem); }
+    header p { margin-top: .65rem; color: #4d635a; font-size: 1.15rem; }
+    .courses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+    .course { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #c8d6cb; border-radius: 14px; color: inherit; background: #fff; text-decoration: none; }
+    .course:hover { border-color: #427b65; }
+    .course:focus-visible { outline: 3px solid #14678a; outline-offset: 4px; }
+    .course:hover .action, .course:focus-visible .action { text-decoration: underline; text-underline-offset: .2em; }
+    /* Tímastikur og flæðirit auðkenna námsgreinarnar tvær án myndskráa. */
+    .cover { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem; min-height: 7rem; border-bottom: 1px solid #243e3918; }
+    .project .cover { background: #dcebdc; color: #285e48; }
+    .process .cover { background: #dce8ec; color: #345f69; }
+    .code { font: 650 1rem/1.4 Consolas, monospace; letter-spacing: .06em; }
+    .timeline { width: 7.5rem; display: grid; gap: 7px; }
+    .timeline i { display: block; width: 40%; height: 7px; border-radius: 2px; background: #668f70; }
+    .timeline i:nth-child(2) { width: 48%; margin-left: 25%; }
+    .timeline i:last-child { width: 36%; margin-left: 64%; }
+    .flow { display: flex; align-items: center; gap: 0; color: #668d9a; }
+    .flow i { width: 1.4rem; height: 1.4rem; border: 2px solid currentColor; border-radius: 4px; }
+    .flow b { width: 1.25rem; height: 2px; background: currentColor; }
+    .flow i:nth-of-type(2) { width: 1.1rem; height: 1.1rem; border-radius: 1px; transform: rotate(45deg); }
+    .content { display: flex; flex-direction: column; align-items: flex-start; flex: 1; padding: clamp(1.25rem, 3vw, 2rem); }
+    .content p { margin: .8rem 0 1.6rem; color: #445e53; }
+    .action { margin-top: auto; font-weight: 650; color: #17563f; }
+    @media (max-width: 42rem) {
+      main { width: calc(100% - 2rem); }
+      .courses { grid-template-columns: 1fr; }
+      .cover { min-height: 5.5rem; padding: 1.1rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Prófæfingar</h1>
+      <p>Veldu námskeið til að opna æfingavefinn.</p>
+    </header>
+
+    <!-- Hvert spjald er einn tengill og fæst því aðeins einu sinni í lyklaborðsröð. -->
+    <nav class="courses" aria-label="Námskeið">
+      <a class="course project" href="https://thesveinn.github.io/verkefnastjornun-profaefing/" aria-labelledby="project-title">
+        <div class="cover">
+          <span class="code">IÐN503G</span>
+          <span class="timeline" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="content">
+          <h2 id="project-title">Verkefnastjórnun</h2>
+          <p>Taktu prófin frá 2024 og 2025 eða æfðu ritgerðarsvör við slembispurningum úr námskeiðinu.</p>
+          <span class="action">Opna æfingavef</span>
+        </div>
+      </a>
+      <a class="course process" href="https://thesveinn.github.io/greining-ferla-og-kerfa-profaefing/" aria-labelledby="process-title">
+        <div class="cover">
+          <span class="code">IÐN301G</span>
+          <span class="flow" aria-hidden="true"><i></i><b></b><i></i><b></b><i></i></span>
+        </div>
+        <div class="content">
+          <h2 id="process-title">Greining ferla og kerfa</h2>
+          <p>Veldu 10 eða 80 spurninga lotu með æfingum í ferlastjórnun og kerfishugsun, reiknidæmum og myndspurningum.</p>
+          <span class="action">Opna æfingavef</span>
+        </div>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>
