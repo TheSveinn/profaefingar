@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#163c37">
-  <meta name="description" content="Prófæfingar í verkefnastjórnun og greiningu ferla og kerfa. Veldu námskeið og opnaðu æfingavefinn.">
+  <meta name="description" content="Prófæfingar í verkefnastjórnun, greiningu ferla og kerfa og markaðsfræði.">
   <title>Prófæfingar · Námskeiðsyfirlit</title>
   <style>
     :root {
@@ -27,10 +27,14 @@
     .course:hover { border-color: #427b65; }
     .course:focus-visible { outline: 3px solid #14678a; outline-offset: 4px; }
     .course:hover .action, .course:focus-visible .action { text-decoration: underline; text-underline-offset: .2em; }
-    /* Tímastikur og flæðirit auðkenna námsgreinarnar tvær án myndskráa. */
+    /* Tímastikur, flæðirit og súlur auðkenna námskeiðin. */
     .cover { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem; min-height: 7rem; border-bottom: 1px solid #243e3918; }
     .project .cover { background: #dcebdc; color: #285e48; }
     .process .cover { background: #dce8ec; color: #345f69; }
+    .marketing .cover { background: #f3e4d6; color: #784827; }
+    .market-bars { display: flex; align-items: flex-end; gap: .35rem; height: 2.35rem; }
+    .market-bars i { width: 1.05rem; height: 35%; background: #ad7655; border-radius: 3px 3px 0 0; }
+    .market-bars i:nth-child(2) { height: 55%; } .market-bars i:nth-child(3) { height: 75%; } .market-bars i:last-child { height: 100%; }
     .code { font: 650 1rem/1.4 Consolas, monospace; letter-spacing: .06em; }
     .timeline { width: 7.5rem; display: grid; gap: 7px; }
     .timeline i { display: block; width: 40%; height: 7px; border-radius: 2px; background: #668f70; }
@@ -78,6 +82,17 @@
         <div class="content">
           <h2 id="process-title">Greining ferla og kerfa</h2>
           <p>Veldu 10 eða 80 spurninga lotu með æfingum í ferlastjórnun og kerfishugsun, reiknidæmum og myndspurningum.</p>
+          <span class="action">Opna æfingavef</span>
+        </div>
+      </a>
+      <a class="course marketing" href="markadsfraedi/index.html" aria-labelledby="marketing-title">
+        <div class="cover">
+          <span class="code">VIÐ101G</span>
+          <span class="market-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="content">
+          <h2 id="marketing-title">Inngangur að markaðsfræði</h2>
+          <p>Æfðu þig á eldri prófum, leystu tilvik úr kennslubókinni eða dragðu krossaspurningar eftir áherslum haustsins 2026.</p>
           <span class="action">Opna æfingavef</span>
         </div>
       </a>
