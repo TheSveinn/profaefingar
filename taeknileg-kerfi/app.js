@@ -83,6 +83,7 @@ function overview() {
     <form class="draw" id="draw"><h2>Æfðu þig</h2><label class="scope-label" for="mode">Veldu lotu</label><select id="mode" name="mode">
     <option value="exam">Æfingapróf fyrir 2026 · 6 spurningar</option><option value="5">Áherslulota · 5 dæmi</option><option value="10">Áherslulota · 10 dæmi</option></select>
     <p id="mode-info" aria-live="polite">Ný dæmi í sniði lokaprófsins. Þú færð lausnir og getur metið stigin þín eftir skil.</p><button class="primary">Hefja lotu</button></form></section>
+    <section class="review-invitation"><div><h2>Upprifjun fyrir kannanirnar</h2><p>Æfðu þig með krossaspurningum í líkanagerð eða hönnun. Erfiðleikastigið breytist eftir svörunum þínum.</p></div><a class="primary" href="#upprifjun">Velja spurningabanka</a></section>
     <section><div class="library-head"><h2>Próf og kannanir</h2></div><div class="set-list">${paperOrder.map(id => paperById.get(id)).map(p => `<a class="set-row" href="#prof/${p.id}"><div><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div><span class="open-label">Opna ›</span></a>`).join("")}</div></section>
     <section><div class="library-head"><h2>Æfa eftir efni</h2></div><div class="set-list">${rows}</div></section>
     ${history.length ? `<section class="session-history"><h2 class="section-heading">Mínar lotur</h2><div class="set-list">${history.map(s => {
@@ -172,6 +173,7 @@ function route() {
   const s = sessions.get(id);
   current = null;
   if (view === "gogn") resources();
+  else if (view === "upprifjun") upprifjun.show(id);
   else if (view === "efni" && topicById.has(id)) topicPage(topicById.get(id));
   else if (view === "prof" && paperById.has(id)) paperPage(paperById.get(id));
   else if (view === "lota" && s) {
@@ -184,7 +186,7 @@ function route() {
   else overview();
   document.title = main.querySelector("h1").textContent + " · Prófæfingar";
   for (const link of document.querySelectorAll(".site-head nav a")) {
-    if (link.hash && (link.hash === location.hash || (!view && link.hash === "#yfirlit"))) link.setAttribute("aria-current", "page");
+    if (link.hash && (link.hash === location.hash || (view === "upprifjun" && link.hash === "#upprifjun") || (!view && link.hash === "#yfirlit"))) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   main.focus({preventScroll: true});
@@ -230,6 +232,11 @@ main.addEventListener("input", event => {
   document.getElementById("answer-error").textContent = "";
 });
 main.addEventListener("click", event => {
+  const reviewButton = event.target.closest("button[data-review]");
+  if (reviewButton) {
+    upprifjun.act(reviewButton);
+    return;
+  }
   const button = event.target.closest("button[data-action]");
   if (!button) return;
   const {action, id} = button.dataset;
