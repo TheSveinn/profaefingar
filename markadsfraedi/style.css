@@ -145,6 +145,68 @@ dialog { max-width: min(30rem, 92vw); border: 1px solid var(--line); border-radi
 dialog::backdrop { background: #0d271f80; }
 dialog p { margin: .7rem 0; }
 #storage-warning { padding: .7rem; text-align: center; background: #fff2cf; }
+.study-intro { display: grid; grid-template-columns: minmax(0,1.04fr) minmax(0,.96fr); gap: clamp(1.4rem,5vw,4.5rem); align-items: center; margin-bottom: 2rem; }
+.study-intro h1 { margin: .5rem 0 1rem; }
+.study-intro .intro { max-width: 42ch; }
+.study-picture { margin: 0; }
+.study-picture img { display: block; width: 100%; height: auto; background: white; }
+.study-picture a { display: block; padding: .65rem; background: white; border: 1px solid var(--line); border-radius: .4rem; }
+.study-picture a:hover { border-color: #739386; }
+.study-picture figcaption { padding: .8rem 0 0; }
+.study-picture figcaption strong { display: block; line-height: 1.4; }
+.study-picture figcaption p { margin: .3rem 0; font-size: .94rem; }
+.study-picture small { display: block; color: var(--muted); font-size: .8rem; }
+.teaser { padding: 1rem; border: 1px solid var(--line); border-radius: .7rem; background: white; }
+.teaser a { border: 0; padding: 0; }
+.teaser img { height: 10rem; object-fit: contain; }
+.teaser figcaption { padding-top: .6rem; }
+.teaser figcaption p { display: none; }
+.study-tools { display: grid; grid-template-columns: minmax(0,2fr) minmax(10rem,1fr); gap: 1rem; padding: 1rem 1.2rem; background: #e8efe7; border-radius: .6rem; }
+.study-tools label { min-width: 0; font-size: .88rem; font-weight: 650; }
+.study-tools input, .study-tools select { display: block; width: 100%; height: 2.7rem; padding: .5rem .65rem; margin: .35rem 0 0; border: 1px solid #97aea0; border-radius: .35rem; color: var(--ink); background: white; font-size: 1rem; font-weight: 400; }
+#study-count { margin: .55rem 0 1rem; }
+.study-group { margin: 1.35rem 0 2.3rem; }
+.study-group h2 { padding-bottom: .6rem; }
+.study-cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .75rem; }
+.study-card { display: flex; flex-direction: column; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: .55rem; background: white; overflow-wrap: anywhere; }
+.study-card h3 { margin: .35rem 0 .5rem; font-size: 1.12rem; }
+.study-card h3 a { color: var(--ink); text-decoration: none; }
+.study-card h3 a:hover { text-decoration: underline; }
+.term-links { font-size: .9rem; }
+.term-links a { color: var(--green); }
+.study-card > .small { margin-top: auto; padding-top: .85rem; }
+.study-empty { padding: 1rem 0; }
+.study-layout { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(17rem,1fr); gap: 1.25rem; align-items: start; }
+.study-layout > *, .study-layout .panel { min-width: 0; overflow-wrap: anywhere; }
+.study-layout .term-entry { padding: 1.25rem 0; border-top: 1px solid var(--line); scroll-margin-top: .75rem; }
+.study-layout .term-entry:first-of-type { margin-top: 1rem; }
+.study-layout .term-entry:last-child { padding-bottom: 0; }
+.term-entry h3 { font-size: 1.2rem; }
+.term-entry .term-example { border-left: 3px solid #ba9867; padding-left: .8rem; margin: .7rem 0; }
+.study-related { margin-top: .8rem; }
+.study-related summary { color: var(--green); cursor: pointer; font-weight: 620; }
+.study-related ul { margin: .6rem 0 0; padding: 0; list-style: none; }
+.study-question { padding: .75rem 0; border-top: 1px solid var(--line); }
+.study-question small { color: var(--muted); }
+.study-question .secondary { padding: .35rem .7rem; font-size: .9rem; margin-top: .5rem; }
+.toc nav { display: grid; justify-items: start; gap: .4rem; margin-bottom: .9rem; }
+.study-figures .study-picture + .study-picture { margin-top: 1.5rem; }
+@media (max-width: 55rem) {
+  .study-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 48rem) {
+  .study-layout { display: flex; flex-direction: column; }
+  .study-layout > * { width: 100%; }
+  .study-layout aside { order: -1; }
+  .study-intro { grid-template-columns: 1fr; gap: 1.1rem; }
+  .teaser { display: grid; grid-template-columns: minmax(5rem,40%) 1fr; align-items: center; gap: .8rem; }
+  .teaser img { height: 7.5rem; }
+  .teaser figcaption { padding: 0; }
+}
+@media (max-width: 35rem) {
+  .study-tools, .study-cards { grid-template-columns: 1fr; }
+  .site-head nav { flex-wrap: wrap; }
+}
 @media (max-width: 48rem) {
   .hero, .workspace { grid-template-columns: 1fr; }
   .hero { gap: 1.4rem; }

@@ -155,10 +155,11 @@ function shuffle(values) {
   }
   return copy;
 }
-function start(ids, title, mode) {
+function start(ids, title, mode, studyPath) {
   if (!ids.length) return;
   const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
   active = { id, ids, title, mode, index: 0, done: false, answers: {}, flags: {}, checked: {}, ratings: {}, orders: {} };
+  if (studyPath) active.studyPath = studyPath;
   // Röð valkosta helst sú sama við endurhleðslu. Innbyrðis tilvísanir halda upprunaröð.
   for (const qid of ids) {
     const q = questions.get(qid);
@@ -209,7 +210,12 @@ function home() {
     ${sessions.length ? `<section aria-label="Vistaðar æfingar">${resume(sessions[0])}${sessions.length>1?`<details class="archive"><summary>Fyrri æfingar (${sessions.length-1})</summary>${sessions.slice(1).map(resume).join("")}</details>`:""}</section>` : ""}
     <section><div class="library-head"><h2>Prófaval</h2><div class="tabs" role="group" aria-label="Tegund prófa">${Object.entries(categories).map(([id,label])=>`<button data-category="${id}" aria-pressed="${id===category}">${label}</button>`).join("")}</div></div><div id="library">${library()}</div></section>`;
 }
-function back() { return '<a class="back" href="#yfirlit">Aftur í prófaval</a>'; }
+function back(session) {
+  if (session?.studyPath && /^#efnisyfirlit\/\d+(?:\/\d+)?$/.test(session.studyPath)) {
+    return `<a class="back" href="${esc(session.studyPath)}">Aftur í námsefnið</a>`;
+  }
+  return '<a class="back" href="#yfirlit">Aftur í prófaval</a>';
+}
 function sources() {
   return `${back()}<div class="heading"><p class="kicker">VIÐ101G · Haust 2026</p><h1>Áherslur og heimildir</h1></div><div class="reading">
     <section class="panel"><h2>Hvað á að lesa?</h2><p>Í prófglærum Þórhalls Arnar Guðlaugssonar fyrir 8. desember 2026 skiptast kaflar 17. útgáfu <i>Marketing Management</i> eftir lestraráherslu.</p>
@@ -246,7 +252,7 @@ function detail(set) {
 function attribution(q) {
   const key = q.type === "written" ? "Æfingaviðmið fyrir sjálfsmat" :
     q.answerStatus === "official" ? "Rétt svar staðfest í heimild" : "Rökstutt æfingasvar";
-  return `<p class="small">${esc(q.sourceRef || q.set.source)} · ${key}</p>`;
+  return `<p class="small">${esc(q.sourceRef || q.set.source)} · ${key}</p>${studyGuide.readingLink(q)}`;
 }
 function readingTag(q) {
   const chapter = chapterFor(q);
@@ -304,7 +310,7 @@ function written(q, s, index) {
 }
 function exercise(s, index) {
   const q = questions.get(s.ids[index]);
-  return `${back()}<div class="heading"><p class="kicker">${s.done?"Yfirferð":s.mode==="draw"?"Slembiæfing":"Próf í vinnslu"}</p><h1>${esc(s.title)}</h1></div>
+  return `${back(s)}<div class="heading"><p class="kicker">${s.done?"Yfirferð":s.mode==="draw"?"Slembiæfing":"Próf í vinnslu"}</p><h1>${esc(s.title)}</h1></div>
     <div class="workspace">${q.type==="mcq"?choice(q,s,index):written(q,s,index)}${navPanel(s,index)}</div>`;
 }
 function result(s) {
@@ -313,7 +319,7 @@ function result(s) {
   const texts = list.filter(q=>q.type==="written");
   const correct = mc.filter(q=>q.answer===s.answers[q.id]).length;
   const pending = texts.filter(q=>answered(q,s.answers[q.id]) && !Number.isInteger(s.ratings[q.id])).length;
-  return `${back()}<div class="heading"><p class="kicker">Niðurstöður</p><h1>${esc(s.title)}</h1></div><section class="panel reading"><h2>Yfirlit yfir svör</h2>
+  return `${back(s)}<div class="heading"><p class="kicker">Niðurstöður</p><h1>${esc(s.title)}</h1></div><section class="panel reading"><h2>Yfirlit yfir svör</h2>
     ${mc.length?`<p><strong>${correct} af ${mc.length}</strong> krossaspurningum rétt (${Math.round(correct/mc.length*100)}%).</p>`:""}
     ${texts.length?`<p>${texts.filter(q=>answered(q,s.answers[q.id])).length} af ${texts.length} ritspurningum svarað. ${pending?`${pending} ${wordLabel(pending,"svar bíður","svör bíða")} sjálfsmats.`:""}</p>`:""}
     <ul class="result-list">${list.map((q,i)=>`<li><a href="#lota/${s.id}/${i+1}"><span>${i+1}. ${esc(q.topic || (q.type==="mcq"?"Krossaspurning":"Ritspurning"))}</span><strong>${assess(q,s)}</strong></a></li>`).join("")}</ul></section>`;
@@ -324,6 +330,7 @@ function render(focus = false) {
   const [page, id, number] = location.hash.slice(1).split("/");
   let view;
   if (page === "aherslur") view = sources();
+  else if (page === "efnisyfirlit") view = studyGuide.page(id, number);
   else if (page === "prof" && setsById.has(id)) {
     const set = setsById.get(id);
     category = set.category;
@@ -342,10 +349,11 @@ function render(focus = false) {
   }
   main.innerHTML = view;
   document.querySelectorAll(".site-head nav a").forEach(a=>{
-    if ((a.hash==="#aherslur" && page==="aherslur") || (a.hash==="#yfirlit" && (!page || page==="yfirlit"))) a.setAttribute("aria-current","page");
+    if (a.hash === "#" + (page || "yfirlit")) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   });
   if (focus) { main.focus({ preventScroll:true }); window.scrollTo(0,0); }
+  if (page === "efnisyfirlit" && number) studyGuide.revealTerm(number);
 }
 function refreshNav() {
   const panel = main.querySelector(".qnav");
@@ -385,6 +393,11 @@ document.addEventListener("click", event => {
   if (event.target.closest(".skip")) { event.preventDefault(); main.focus(); return; }
   const button = event.target.closest("button");
   if (!button || button.disabled) return;
+  if (button.hasAttribute("data-study-question")) {
+    const q = questions.get(button.dataset.studyQuestion);
+    if (q) start([q.id], q.topic, "draw", button.dataset.studyReturn);
+    return;
+  }
   if (button.dataset.chapter) {
     const chapter = Number(button.dataset.chapter);
     const ids = drawQuestions(10, true, chapter);
