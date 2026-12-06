@@ -62,6 +62,16 @@
 .review-reset { margin-top: 1.2rem; }
 .review-reset summary { color: var(--green); cursor: pointer; font-weight: 600; }
 .review-reset p { margin: .5rem 0; }
+.material-note { margin: 1rem 0; padding: .95rem 0 .2rem; border-top: 1px solid var(--line); color: var(--ink); }
+.material-note h4 { margin: 0 0 .35rem; font-size: 1rem; }
+.material-note p { max-width: 72ch; margin: .35rem 0; }
+.material-refs { padding-left: 1.25rem; margin: .65rem 0; font-size: .93rem; overflow-wrap: anywhere; }
+.material-refs a, .material-files summary { color: var(--green); }
+.material-refs a { text-decoration: underline; text-underline-offset: .16em; }
+.material-files { margin: .8rem 0 .25rem; font-size: .88rem; }
+.material-files summary { cursor: pointer; width: fit-content; }
+.material-files label { display: block; margin-top: .6rem; }
+.material-files input { display: block; max-width: 100%; margin: .25rem 0; font: inherit; }
 @media(max-width: 48rem) {
   .review-invitation { flex-direction: column; align-items: flex-start; gap: 1rem; }
 }

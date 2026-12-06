@@ -137,6 +137,7 @@ const upprifjun = (() => {
     return `<section class="feedback${right ? "" : " wrong"}" id="review-feedback" tabindex="-1" aria-labelledby="review-verdict" aria-describedby="review-explanation review-next-level">
       <h3 id="review-verdict">${right ? "Rétt svar" : "Rangt svar"}</h3>
       <p id="review-explanation">${right ? "" : `<strong>Rétt svar er ${esc(q.options[q.correct])}.</strong> `}${esc(q.explanation)}</p>
+      ${typeof courseMaterial === "undefined" ? "" : courseMaterial.panel(q.id)}
       <p class="small" id="review-next-level">${next}</p></section>
       <div class="actions"><button type="button" class="primary" data-review="next" data-bank="${b.id}" data-question="${esc(q.id)}">${level === undefined ? "Sjá niðurstöðu" : "Næsta dæmi"}</button>
       ${alternative ? `<button type="button" class="secondary" data-review="unseen" data-bank="${b.id}" data-question="${esc(q.id)}">Velja óleyst dæmi á stigi ${alternative}</button>` : ""}</div>`;

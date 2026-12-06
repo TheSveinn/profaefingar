@@ -127,6 +127,7 @@ function solution(q, a) {
   const status = outcome(q, a);
   return `<section class="feedback ${status === "review" ? "wrong" : ""}" id="solution" tabindex="-1"><h3>${q.unit ? outcomes[status] + " · " : ""}Lausn</h3>
     <ol>${q.steps.map(step => `<li>${esc(step)}</li>`).join("")}</ol>
+    ${typeof courseMaterial === "undefined" ? "" : courseMaterial.panel(q.id)}
     ${!q.unit && attempted(a) ? `<p><strong>Sjálfsmat</strong></p><div class="actions"><button class="secondary" data-action="rate" data-id="understood" aria-pressed="${a.rating === "understood"}">Náði aðferðinni</button><button class="secondary" data-action="rate" data-id="review" aria-pressed="${a.rating === "review"}">Æfa aftur</button></div>` : ""}</section>`;
 }
 function showQuestion() {
@@ -202,6 +203,10 @@ main.addEventListener("submit", event => {
   } else start("Áherslulota · " + mode + " dæmi", draw(Number(mode)));
 });
 main.addEventListener("change", event => {
+  if (event.target.dataset.materialDoc && typeof courseMaterial !== "undefined") {
+    courseMaterial.attach(event.target);
+    return;
+  }
   if (event.target.id === "mode") {
     document.getElementById("mode-info").textContent = {
       "5":"Tvö dæmi úr 2025, eitt úr hvorri haustkönnun og ein stök æfing. Lausn opnast eftir hvert svar.",
