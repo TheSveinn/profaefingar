@@ -1,0 +1,42 @@
+.symbol { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; background: #173d35; color: #f4cb91; border-radius: .55rem; font: italic bold 2.25rem/1 Georgia, serif; }
+.hero .draw { align-self: center; }
+.draw .primary { margin-top: .7rem; }
+.draw select { width: 100%; }
+.set-row .open-label { text-align: right; }
+.session-history { margin-top: 2rem; }
+.section-heading { margin-bottom: .85rem; }
+.set-row:focus-within { border-color: var(--green); }
+.data-wrap { overflow-x: auto; margin: 1rem 0 1.35rem; }
+.data-table { border-collapse: collapse; width: auto; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.data-table :is(th, td) { padding: .45rem .85rem; border-bottom: 1px solid var(--line); text-align: right; }
+.data-table th { background: var(--pale); }
+.data-table caption { text-align: left; margin-bottom: .45rem; color: var(--muted); font-size: .85rem; }
+.number-line { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.number-line input { width: min(12rem, 100%); padding: .55rem .7rem; border: 1px solid #98b0a2; border-radius: .4rem; color: var(--ink); }
+.work { margin-top: 1rem; min-width: 0; }
+.work summary { cursor: pointer; color: var(--green); }
+.work textarea { margin-top: .65rem; }
+.qpanel textarea { min-height: 7.4rem; }
+.qpanel .question-title { margin-top: 1.1rem; }
+.qpanel input:read-only, .qpanel textarea:read-only { background: #f7f8f5; }
+.feedback ol { padding-left: 1.5rem; margin-bottom: .4rem; }
+.feedback li + li { margin-top: .5rem; }
+.feedback .secondary[aria-pressed="true"] { background: var(--green); color: white; }
+.qnav .grid button { min-width: 0; }
+.result-list a { align-items: center; }
+.result-list small { color: var(--muted); text-align: right; }
+.result-list a:hover { text-decoration: underline; }
+.summary { margin-bottom: 1rem; }
+.reading .panel + .panel { margin-top: 1rem; }
+.source-note { margin-top: .85rem; }
+.aids, .set-list + .library-head { margin-top: 1.3rem; }
+.set-list { margin-bottom: 1.4rem; }
+.reference img { display: block; max-width: 100%; height: auto; margin: .75rem 0; background: white; }
+.reading-table :is(th, td) { text-align: left; vertical-align: top; }
+.score-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .65rem; margin: 1rem 0; }
+.score-list label { display: flex; align-items: center; gap: .5rem; }
+.score-list input { width: 4.2rem; padding: .25rem; }
+@media(max-width: 35rem) {
+  .set-row .open-label { white-space: normal; }
+  .data-table :is(th, td) { padding: .4rem .45rem; }
+}
