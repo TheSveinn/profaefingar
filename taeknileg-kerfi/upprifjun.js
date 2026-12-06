@@ -5,20 +5,30 @@ const upprifjun = (() => {
     return {id, quiz, title, description, questions, byId: new Map(questions.map(q => [q.id, q]))};
   }
 
+  // Eldra afrit af index.html hleður aðeins upprunalegu spurningabankana.
+  const expanded = typeof upprifjunLikanVidbot !== "undefined" && typeof upprifjunHonnunVidbot !== "undefined";
   const banks = [
     bank("likan", "Könnun 1", "Líkanagerð og svörun kerfa",
-      "Kraftajafnvægi, þrepsvörun, vatnstankar og yfirfærsluföll í lokaðri lykkju.", upprifjunLikan),
+      "Kraftajafnvægi, þrepsvörun, vatnstankar og yfirfærsluföll í lokaðri lykkju.", expanded ? upprifjunLikan.concat(upprifjunLikanVidbot) : upprifjunLikan),
     bank("honnun", "Könnun 2", "Hönnun kerfa",
-      "Nemar, jafnstraumshreyflar, truflanir í afturvirkri stýringu og val á P- eða PI-stýri.", upprifjunHonnun)
+      "Nemar, jafnstraumshreyflar, truflanir í afturvirkri stýringu og val á P- eða PI-stýri.", expanded ? upprifjunHonnun.concat(upprifjunHonnunVidbot) : upprifjunHonnun)
   ];
-  const storagePrefix = "is.idn303g.upprifjun.v1.";
+  // Eldri opnir flipar þekkja aðeins 125 dæmi og eiga að skrifa í sína eigin færslu.
+  const oldStoragePrefix = "is.idn303g.upprifjun.v1.";
+  const storagePrefix = expanded ? "is.idn303g.upprifjun.v2." : oldStoragePrefix;
   const memory = new Map();
 
   function read(b) {
     if (memory.has(b.id)) return memory.get(b.id);
     let saved;
+    let imported = false;
     try {
-      saved = JSON.parse(localStorage.getItem(storagePrefix + b.id));
+      let data = localStorage.getItem(storagePrefix + b.id);
+      if (expanded && data === null) {
+        data = localStorage.getItem(oldStoragePrefix + b.id);
+        imported = data !== null;
+      }
+      saved = JSON.parse(data);
     } catch (error) {
       if (!(error instanceof SyntaxError)) document.getElementById("storage-warning").hidden = false;
     }
@@ -34,7 +44,8 @@ const upprifjun = (() => {
     const reviewIds = Array.isArray(saved?.reviewIds) ? saved.reviewIds.filter(id => b.byId.has(id)) : [];
     const state = {answers, currentId, picked, reviewIds, repeated: saved?.repeated === true,
       order: validOrder ? order : shuffle([0, 1, 2, 3])};
-    memory.set(b.id, state);
+    if (imported && saved) save(b, state);
+    else memory.set(b.id, state);
     return state;
   }
 
@@ -90,7 +101,8 @@ const upprifjun = (() => {
       '<div class="review-banks">' + banks.map(b => {
         const state = read(b);
         const {count} = progress(b, state);
-        const label = state.currentId ? "Halda áfram" : count === b.questions.length ? "Skoða niðurstöðu" : "Hefja upprifjun";
+        const finished = !state.currentId && count === b.questions.length;
+        const label = finished ? "Skoða niðurstöðu" : (state.currentId || count > 0) ? "Halda áfram" : "Hefja upprifjun";
         return `<section class="panel review-bank"><p class="kicker">${b.quiz}</p><h2>${esc(b.title)}</h2>
           <p>${esc(b.description)}</p><div class="review-bank-progress"><p class="small">${count ? `Svarað ${count} af ${b.questions.length} dæmum` : `${b.questions.length} krossaspurningar · 5 erfiðleikastig`}</p>
           <progress class="progress" aria-label="Svöruð dæmi í ${b.quiz.toLowerCase()}" value="${count}" max="${b.questions.length}"></progress></div>
