@@ -136,7 +136,7 @@ const upprifjun = (() => {
     else next = `Næsta dæmi er á stigi ${level} af 5.`;
     return `<section class="feedback${right ? "" : " wrong"}" id="review-feedback" tabindex="-1" aria-labelledby="review-verdict" aria-describedby="review-explanation review-next-level">
       <h3 id="review-verdict">${right ? "Rétt svar" : "Rangt svar"}</h3>
-      <p id="review-explanation">${right ? "" : `<strong>Rétt svar er ${esc(q.options[q.correct])}.</strong> `}${esc(q.explanation)}</p>
+      <p id="review-explanation">${right ? "" : `<strong>Rétt svar er ${exerciseText(q.options[q.correct])}.</strong> `}${exerciseText(q.explanation)}</p>
       ${typeof courseMaterial === "undefined" ? "" : courseMaterial.panel(q.id)}
       <p class="small" id="review-next-level">${next}</p></section>
       <div class="actions"><button type="button" class="primary" data-review="next" data-bank="${b.id}" data-question="${esc(q.id)}">${level === undefined ? "Sjá niðurstöðu" : "Næsta dæmi"}</button>
@@ -159,11 +159,11 @@ const upprifjun = (() => {
       const key = answered && option === q.correct;
       const mark = key ? (picked ? "Þitt svar · rétt" : "Rétt svar") : picked ? "Þitt svar · rangt" : "";
       return `<button type="button" class="review-option${key ? " right-choice" : picked ? " wrong-choice" : ""}" data-review="answer" data-bank="${b.id}" data-question="${esc(q.id)}" data-option="${option}" ${answered ? "disabled" : ""}>
-        <span class="letter" aria-hidden="true">${"ABCD"[position]}</span><span>${esc(q.options[option])}${mark ? `<small>${mark}</small>` : ""}</span></button>`;
+        <span class="letter" aria-hidden="true">${"ABCD"[position]}</span><span>${exerciseText(q.options[option])}${mark ? `<small>${mark}</small>` : ""}</span></button>`;
     }).join("");
     main.innerHTML = header + `<div class="workspace"><article class="panel qpanel" id="review-question" data-question-id="${esc(q.id)}" data-level="${q.level}">
       <div class="qtop"><span class="tag">Erfiðleikastig ${q.level} af 5</span><span class="small">${state.repeated ? "Endurtekning" : `Dæmi ${answered ? count : count + 1} af ${b.questions.length}`}</span></div>
-      <h2 class="stem review-prompt" id="review-prompt" tabindex="-1">${esc(q.prompt)}</h2>
+      <h2 class="stem review-prompt" id="review-prompt" tabindex="-1">${exerciseText(q.prompt)}</h2>
       <div class="review-options" role="group" aria-labelledby="review-prompt">${choices}</div>
       ${answered ? feedback(b, state, q) : ""}</article>${levelSummary(b, state)}</div>`;
   }

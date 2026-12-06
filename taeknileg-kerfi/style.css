@@ -21,6 +21,13 @@
 .qpanel input:read-only, .qpanel textarea:read-only { background: #f7f8f5; }
 .feedback ol { padding-left: 1.5rem; margin-bottom: .4rem; }
 .feedback li + li { margin-top: .5rem; }
+.qpanel :is(sub, sup), .math-scripts > :is(sub, sup) {
+  font-size: .76em; line-height: 0;
+}
+.math-scripts { display: inline-grid; vertical-align: -.35em; line-height: 1; }
+.math-scripts > :is(sub, sup) { grid-column: 1; justify-self: start; line-height: 1; position: static; }
+.math-scripts > sup { grid-row: 1; }
+.math-scripts > sub { grid-row: 2; }
 .feedback .secondary[aria-pressed="true"] { background: var(--green); color: white; }
 .qnav .grid button { min-width: 0; }
 .result-list a { align-items: center; }

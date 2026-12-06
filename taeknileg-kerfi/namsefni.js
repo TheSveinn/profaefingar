@@ -25,7 +25,7 @@ const courseMaterial = (() => {
     if (!entry) return "";
     const docs = [...new Set(entry.refs.map(([doc]) => doc))];
     return `<section class="material-note" id="review-material" data-material-question="${esc(id)}" aria-labelledby="material-title">
-      <h4 id="material-title">Tenging við námsefnið</h4><p>${esc(entry.note)}</p>
+      <h4 id="material-title">Tenging við námsefnið</h4><p>${typeof mathText === "function" ? mathText(entry.note) : esc(entry.note)}</p>
       <ul class="material-refs" data-material-refs>${references(entry)}</ul>
       <details class="material-files"><summary>Opna tilvísanir í PDF</summary>
         <p>Veldu þitt eintak af skjalinu til að opna tilvísanir á réttri síðu. Skráin helst í vafranum og tengingin gildir þar til þú endurhleður síðuna.</p>

@@ -17,6 +17,10 @@ function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => keyMap[c]);
 }
 
+function exerciseText(value) {
+  return typeof mathText === "function" ? mathText(value) : esc(value);
+}
+
 function loadSessions() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
@@ -109,24 +113,24 @@ function referenceTables() {
 }
 function paperPage(p) {
   main.innerHTML = '<a class="back" href="#yfirlit">‹ Yfirlit</a>' + pageHeading(p.source, p.title, p.description) +
-    `<section class="panel reading"><h2>Spurningar og vægi</h2><ol>${p.items.map((q,i) => `<li>${esc(q.title)} · ${p.weights[i]}%</li>`).join("")}</ol><p>Í prófham birtast lausnir eftir skil. Í æfingaham geturðu borið hvert svar saman við lausnina áður en þú heldur áfram.</p>
+    `<section class="panel reading"><h2>Spurningar og vægi</h2><ol>${p.items.map((q,i) => `<li>${exerciseText(q.title)} · ${p.weights[i]}%</li>`).join("")}</ol><p>Í prófham birtast lausnir eftir skil. Í æfingaham geturðu borið hvert svar saman við lausnina áður en þú heldur áfram.</p>
     <div class="actions"><button class="primary" data-action="paper-exam" data-id="${p.id}">Taka í prófham</button><button class="secondary" data-action="paper-study" data-id="${p.id}">Æfa með lausnum</button></div></section>`;
 }
 function topicPage(t) {
   const items = exercises.filter(q => q.topic === t.id);
   main.innerHTML = '<a class="back" href="#yfirlit">‹ Yfirlit</a>' + pageHeading("Efnislota", t.title, t.description) +
-    `<section class="panel reading"><h2>Dæmi í lotunni</h2><ol>${items.map(q => `<li>${esc(q.title)}</li>`).join("")}</ol>
+    `<section class="panel reading"><h2>Dæmi í lotunni</h2><ol>${items.map(q => `<li>${exerciseText(q.title)}</li>`).join("")}</ol>
     <button class="primary" data-action="topic" data-id="${t.id}">Hefja efnislotu</button></section>`;
 }
 function dataTable(q) {
   if (!q.table) return "";
   const [head, ...rows] = q.table;
-  return `<div class="data-wrap"><table class="data-table"><caption>Gögn dæmisins</caption><thead><tr>${head.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  return `<div class="data-wrap"><table class="data-table"><caption>Gögn dæmisins</caption><thead><tr>${head.map(h => `<th scope="col">${exerciseText(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${exerciseText(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 function solution(q, a) {
   const status = outcome(q, a);
   return `<section class="feedback ${status === "review" ? "wrong" : ""}" id="solution" tabindex="-1"><h3>${q.unit ? outcomes[status] + " · " : ""}Lausn</h3>
-    <ol>${q.steps.map(step => `<li>${esc(step)}</li>`).join("")}</ol>
+    <ol>${q.steps.map(step => `<li>${exerciseText(step)}</li>`).join("")}</ol>
     ${typeof courseMaterial === "undefined" ? "" : courseMaterial.panel(q.id)}
     ${!q.unit && attempted(a) ? `<p><strong>Sjálfsmat</strong></p><div class="actions"><button class="secondary" data-action="rate" data-id="understood" aria-pressed="${a.rating === "understood"}">Náði aðferðinni</button><button class="secondary" data-action="rate" data-id="review" aria-pressed="${a.rating === "review"}">Æfa aftur</button></div>` : ""}</section>`;
 }
@@ -135,11 +139,11 @@ function showQuestion() {
   const locked = s.done || a.revealed;
   const readonly = locked ? "readonly" : "";
   const count = s.ids.filter(id => attempted(answer(s, byId.get(id)))).length;
-  const numberInput = `<label class="answer-label" for="value">Tölusvar</label><div class="number-line"><input type="text" inputmode="decimal" id="value" aria-describedby="unit answer-error" value="${esc(a.value)}" ${readonly}><span id="unit">${esc(q.unit)}</span></div>
+  const numberInput = `<label class="answer-label" for="value">Tölusvar</label><div class="number-line"><input type="text" inputmode="decimal" id="value" aria-describedby="unit answer-error" value="${esc(a.value)}" ${readonly}><span id="unit">${exerciseText(q.unit)}</span></div>
     <details class="work" ${a.notes ? "open" : ""}><summary>Útreikningur á bak við svarið</summary><label class="skip" for="notes">Útreikningur</label><textarea aria-label="Útreikningur" id="notes" ${readonly}>${esc(a.notes)}</textarea></details>`;
   main.innerHTML = `<a class="back" href="${s.done ? resultHash(s) : "#yfirlit"}">‹ ${s.done ? "Uppgjör" : "Yfirlit"}</a>` + pageHeading(s.exam ? "Æfingapróf" : "Æfingalota", s.title) +
     `<div class="workspace"><article class="panel qpanel"><div class="qtop"><span class="tag">${esc(topicById.get(q.topic).title)}</span><span class="small">Dæmi ${position + 1} af ${s.ids.length}</span></div>
-    <h2 class="question-title">${esc(q.title)}</h2>${q.source ? `<p class="small">${esc(q.source)} · ${q.points} stig í þessu prófi</p>` : ""}<p class="stem">${esc(q.prompt)}</p>${dataTable(q)}
+    <h2 class="question-title">${exerciseText(q.title)}</h2>${q.source ? `<p class="small">${esc(q.source)} · ${q.points} stig í þessu prófi</p>` : ""}<p class="stem">${exerciseText(q.prompt)}</p>${dataTable(q)}
     ${q.unit ? numberInput : `<label class="answer-label" for="value">Þín lausn</label><textarea id="value" ${readonly}>${esc(a.value)}</textarea>`}
     <p id="answer-error" class="small" role="alert"></p>
     ${locked ? solution(q, a) : !s.exam ? '<div class="actions"><button class="primary" data-action="reveal">Bera saman við lausn</button></div>' : ""}
@@ -157,7 +161,7 @@ function results(s) {
   const fullPaper = papers.some(p => p.items.length === s.ids.length && idsForPaper(p).every((id,i) => s.ids[i] === id));
   main.innerHTML = '<a class="back" href="#yfirlit">‹ Yfirlit</a>' + pageHeading("Uppgjör", s.title) +
     `<section class="panel reading"><h2>Niðurstöður</h2><p class="summary">${numeric ? `Rétt tölusvör: <strong>${states.filter(state => state === "right").length} af ${numeric}</strong>. ` : ""}Skrifleg svör metur þú með hliðsjón af lausn hvers dæmis.</p><ul class="result-list">
-    ${s.ids.map((id, i) => `<li><a href="${questionHash(s, i)}"><span>${i + 1}. ${esc(byId.get(id).title)}</span><small>${outcomes[states[i]]} ›</small></a></li>`).join("")}</ul>
+    ${s.ids.map((id, i) => `<li><a href="${questionHash(s, i)}"><span>${i + 1}. ${exerciseText(byId.get(id).title)}</span><small>${outcomes[states[i]]} ›</small></a></li>`).join("")}</ul>
     ${repeat ? `<button class="primary" data-action="repeat">Endurtaka ósvarað og óleyst (${repeat})</button>` : ""}</section>
     ${fullPaper ? `<section class="panel reading"><h2>Mitt stigamat</h2><p>Opnaðu lausn hvers dæmis áður en þú metur aðferð, útreikning og rökstuðning. Gefðu þér stig eftir vægi spurningarinnar.</p><div class="score-list">${s.ids.map((id,i) => {
       const q = byId.get(id);
