@@ -1,14 +1,12 @@
 "use strict";
 
-const syllabus = "https://www.stjornarradid.is/library?itemid=22677171-2eab-4f75-89de-a9b1f14b97b2&type=pdf";
-const notice = "https://www.stjornarradid.is/library?itemid=d9213cee-a428-11f0-b896-005056bcde1f&type=pdf";
 const main = document.getElementById("main");
 const confirmBox = document.getElementById("confirm");
 const parts = {1: "Lögfræði", 2: "Viðskiptafræði"};
 const groups = part => topics.filter(t => t.part === part);
 const byId = new Map(topics.flatMap(t => t.questions.map(q => [q.id, {...q, group: t.id}])));
 const prefix = "is.verdbrefarettindi.v1.";
-const duration = 180 * 60000;
+const duration = course.minutes * 60000;
 const slots = ["prof1", "prof2", "lotan"];
 const sessions = {};
 const get = id => document.getElementById(id);
@@ -72,7 +70,8 @@ function grade(s) {
   const value = breakdown(s).reduce((sum, t) => sum + t.weight * t.ratio, 0) / 10;
   return Math.round(value * 2 + 1e-9) / 2;
 }
-function ask(title, message, label, run) {
+function ask(title, message, label, run, cancelLabel = "Til baka") {
+  get("cancel").textContent = cancelLabel;
   get("heading").textContent = title;
   get("message").textContent = message;
   get("accept").textContent = label;
@@ -96,9 +95,14 @@ function start(part, ids, title) {
     go(key);
   };
   if (part) {
-    const warn = old ? " Ný tilraun kemur í stað fyrri úrlausnar í þessum hluta." : "";
+    const warn = old ? "\n\nNý tilraun kemur í stað fyrri úrlausnar í þessum hluta." : "";
+    const instructions = [
+      `${ids.length} spurningar · ${course.minutes} mínútur. Tíminn líður áfram þótt þú farir af síðunni.`,
+      "Veldu eitt svar við hverri spurningu. Þú færð skýringar eftir skil. Svör vega jafnt innan hvers efnisflokks. Enginn frádráttur er fyrir röng svör.",
+      "Leyfileg hjálpargögn\n" + course.aids[part]
+    ];
     ask("Hefja próf í " + (part === 1 ? "lögfræði" : "viðskiptafræði") + "?",
-      "Þú hefur þrjár klukkustundir. Tíminn heldur áfram að líða þótt þú farir af síðunni. Lausnir birtast eftir skil." + warn, "Hefja próf", launch);
+      instructions.join("\n\n") + warn, "Hefja próf", launch);
   } else if (old && !old.done) {
     ask("Byrja nýja æfingu?", "Svörin í óloknu æfingalotunni glatast. Prófhlutarnir haldast óbreyttir.", "Byrja nýja lotu", launch);
   } else launch();
@@ -120,7 +124,7 @@ function card(part) {
   return `<article class="paper part${part}">
     <div class="cap"><span class="roman">${part === 1 ? "I" : "II"}</span><span>50% af lokaeinkunn</span></div>
     <h2>${parts[part]}</h2>
-    <p class="muted">${count} spurningar · 180 mínútur</p>
+    <p class="muted">${count} spurningar · ${course.minutes} mínútur</p>
     <div class="spectrum" aria-hidden="true">${pool.map(t => `<i style="flex:${t.weight}"></i>`).join("")}</div>
     <ul class="weights">${pool.map(t => `<li><i></i><span>${t.title}</span><b>${t.weight}%</b></li>`).join("")}</ul>
     <div class="cardbase">
@@ -128,30 +132,32 @@ function card(part) {
       ${s?.done ? `<p><b>Síðasta einkunn ${num(grade(s))}</b> · ${count - missed(s).length} rétt af ${count}</p>` : ""}
       <div class="actions">${s ? button("open:" + key, active ? "Halda áfram" : "Skoða niðurstöður", "primary") : ""}
       ${!active ? button("exam:" + part, s ? "Taka aftur" : "Hefja próf", s ? "" : "primary") : ""}
-      ${button("quick:" + part, "Æfa 10 spurningar", "plain")}</div>
+      ${button("quick:" + part, `Æfa ${course.practiceSize} spurningar`, "plain")}</div>
     </div>
   </article>`;
 }
 function home() {
   const s = sessions.lotan;
   return `<div class="intro"><div><p class="over">Prófæfingar · 2026–2027</p><h1>Verðbréfaréttindi</h1>
-    <p class="lead">Veldu prófhluta eða æfðu einn efnisflokk í einu.</p></div>
+    <p class="lead">${course.origin} · Eitt rétt svar við hverri spurningu.</p></div>
     <a class="meta" href="#krofur">Prófsefnislýsing · 29. útgáfa →</a></div>
     ${combined()}
+    <p class="format"><b>Próf</b> með yfirferð eftir skil · <b>Æfing</b> án tímamarka með skýringu þegar þú velur „Athuga svar“.</p>
     <div class="grid">${card(1)}${card(2)}</div>
     <section class="practice"><div><p class="over">Án tímamarka</p><h2>Æfing eftir efni</h2>
-    <p>Fáðu skýringu strax eftir að þú staðfestir svar. Æfingar hafa engin áhrif á prófeinkunnir.</p></div>
+    <p>Öll svör vega jafnt í æfingum. Enginn frádráttur er fyrir röng svör. Æfingar hafa engin áhrif á prófeinkunnir.</p></div>
     <div><label for="area">Efnisflokkur</label>
       <select id="area">${[1,2].map(p=>`<optgroup label="${parts[p]}">${groups(p).map(t=>`<option value="${t.id}">${t.title} (${t.questions.length})</option>`).join("")}</optgroup>`).join("")}</select>
-      <div class="actions">${button("practice", "Æfa flokk", "gold")}${s ? button("open:lotan", s.done ? "Síðasta yfirferð" : "Halda áfram · " + answered(s) + "/" + s.items.length, "inverse") : ""}</div>
+      ${s && !s.done ? `<p class="resume">Opin lota · ${s.title}</p>` : ""}
+      <div class="actions">${button("practice", "Æfa flokk", s && !s.done ? "inverse" : "gold")}${s ? button("open:lotan", s.done ? "Síðasta yfirferð" : "Halda áfram · " + answered(s) + "/" + s.items.length, s.done ? "inverse" : "gold") : ""}</div>
     </div></section>
-    <p class="note">Svör vistast í þessum vafra. Æfingaprófin eru frumsamin. Spurningafjöldinn er valinn fyrir æfingarnar og vægi er sýnt innan hvors hluta.</p>`;
+    <p class="note">Svör vistast í þessum vafra ef vistun er virk. Spurningafjöldinn er valinn fyrir æfingarnar og vægi er sýnt innan hvors hluta.</p>`;
 }
 function rules() {
   return `<section class="reading"><p class="over">Verðbréfaréttindi · 2026–2027</p><h1>Prófkröfur</h1>
     <p class="lead">Tvö þriggja klukkustunda próf vega jafnt. Opinberu prófin eru að öllu eða mestu leyti krossapróf. Skrifleg svör mega vega allt að 20% í hvorum hluta.</p>
     <h2>Hvernig reiknast einkunnin?</h2>
-    <p>Í hvoru æfingaprófi eru 60 frumsamdar krossaspurningar með einum réttum valkosti. Rétt svör innan efnisflokks vega jafnt. Hvorki fást stig fyrir röng svör né ósvaraðar spurningar.</p>
+    <p>Í hvoru æfingaprófi eru 60 frumsamdar krossaspurningar með einum réttum valkosti. Rétt svör innan efnisflokks vega jafnt. Engin stig fást fyrir röng svör eða ósvaraðar spurningar. Ekkert dregst frá fyrir rangt svar.</p>
     <p>Hlutfall réttra svara í hverjum flokki er margfaldað með vægi flokksins innan prófhlutans. Til dæmis gefa 30 rétt af 42 í lögum og reglum 30/42 × 7 = 5 stig af 10 áður en hinir flokkarnir bætast við.</p>
     <p>Vefurinn námundar æfingaeinkunn hvors hluta að næsta hálfa stigi og sýnir meðaltal síðustu tveggja fullgerðu prófhlutanna. Þú þarft minnst 5,0 í hvoru prófi og 7,0 að meðaltali. Niðurstöður hér eru aðeins til viðmiðunar.</p>
     <h2>Lögfræði</h2><p>Æfðu uppflettingar í lögum og beittu ákvæðum á dæmi. Í prófi má hafa prentuð lög, reglugerðir, reglur Seðlabankans og Kauphallar Íslands og leiðbeinandi tilmæli. Aðeins er heimilt að undirstrika eða nota einfaldar yfirstrikanir með áherslupenna.</p>
@@ -166,9 +172,27 @@ function rules() {
 
 function reviewText(s, q) {
   const right = correct(s, q.id);
-  return `<div class="explain ${right ? "good" : "alert"}" role="status"><strong>${right ? "Rétt svar" : s.answers[q.id] == null ? "Ósvarað" : "Rangt svar"} · ${q.title}</strong>
+  return `<div class="explain ${right ? "good" : "alert"}" tabindex="-1" role="status"><strong>${right ? "Rétt svar" : s.answers[q.id] == null ? "Ósvarað" : "Rangt svar"} · ${q.title}</strong>
     ${right ? "" : `<p>Rétt svar er <b>${q.options[q.solution]}</b></p>`}
     <p>${q.why}</p>${link(q.url, q.source)}</div>`;
+}
+function questionMap(s, fromReport = false) {
+  const numbers = s.items.map(({id}, i) => {
+    const done = s.answers[id] != null;
+    const seen = s.done || s.locked[id];
+    const state = seen && done ? (correct(s, id) ? "right" : "wrong") : done ? "selected" : "";
+    const label = {right:"rétt", wrong:"rangt", selected:"svarað", "":"ósvarað"}[state];
+    const status = {right:"✓", wrong:"×", selected:"•", "":""}[state];
+    const desc = `Spurning ${i+1}, ${label}${s.flags[id] ? ", merkt" : ""}`;
+    const current = !fromReport && s.pos === i ? 'aria-current="step"' : "";
+    return `<button type="button" class="${state}" data-action="${fromReport ? "review" : "jump"}:${i}"
+      aria-label="${desc}" title="${desc}" ${current}>${i+1}<small aria-hidden="true">${status}</small>${s.flags[id] ? '<span aria-hidden="true">★</span>' : ""}</button>`;
+  });
+  return `<div class="numbers">${numbers.join("")}</div>
+    <div class="key"><span><i></i>Ósvarað</span>
+      ${!s.done ? '<span><i class="selected">•</i>Svarað</span>' : ""}
+      ${s.done || !s.part ? '<span><i class="right">✓</i>Rétt</span><span><i class="wrong">×</i>Rangt</span>' : ""}
+      <span>★ Merkt (${flagged(s)})</span></div>`;
 }
 function sessionView(s) {
   const item = s.items[s.pos];
@@ -179,9 +203,10 @@ function sessionView(s) {
   const count = answered(s);
   const size = s.items.length;
   const showCheck = !s.part && !readOnly;
+  const submitLabel = s.part ? "Skila prófi" : "Skila lotu";
   const title = s.done ? "Yfirferð" : s.part ? "Próf" : "Æfing";
   return `<div class="head"><div><p class="over">${title} · ${s.title}</p>
-    <h1>Spurning ${s.pos+1} af ${size}</h1></div>
+    <h1 id="question-title" tabindex="-1">Spurning ${s.pos+1} af ${size}</h1></div>
     ${s.done ? button("open:" + s.key,"Niðurstöður") : s.part ? `<div class="remaining">Tími eftir ${timer(s)}</div>` : `<span class="meta">Án tímamarka</span>`}</div>
     <div class="workspace">
       <section class="work">
@@ -194,33 +219,25 @@ function sessionView(s) {
             const correctOption = readOnly && v === q.solution;
             return `<label class="answer ${correctOption ? "right" : readOnly && selected ? "wrong" : ""}">
               <input type="radio" name="answer" value="${v}" ${selected ? "checked" : ""} ${readOnly ? "disabled" : ""}>
-              <span><b>${"ABCD"[index]}.</b> ${q.options[v]}${correctOption ? " <strong>✓ Rétt</strong>" : readOnly && selected ? " <strong>✕ Þitt svar</strong>" : ""}</span>
+              <span><b>${"ABCD"[index]}.</b> ${q.options[v]}${correctOption ? (selected ? " <strong>✓ Þitt svar er rétt</strong>" : " <strong>✓ Rétt svar</strong>") : readOnly && selected ? " <strong>✕ Þitt svar</strong>" : ""}</span>
             </label>`;
           }).join("")}
         </fieldset>
         ${readOnly ? reviewText(s, q) : ""}
         <div class="navrow">${button("back", "Fyrri", "", s.pos === 0)}
           ${!readOnly ? button("clear","Hreinsa svar","plain",chosen == null) : ""}
-          ${showCheck ? button("check","Staðfesta svar","primary",chosen == null) : ""}
-          ${!last ? button("next",showCheck ? "Næsta" : "Næsta →", showCheck ? "" : "primary") : s.done ? button("open:" + s.key, "Niðurstöður","primary") : button("submit",s.part ? "Skila prófi" : "Ljúka lotu",showCheck ? "" : "primary")}
+          ${showCheck ? button("check","Athuga svar","primary",chosen == null) : ""}
+          ${!last ? button("next",showCheck ? "Næsta" : "Næsta →", showCheck ? "" : "primary") : s.done ? button("open:" + s.key, "Niðurstöður","primary") : button("submit", submitLabel, showCheck ? "" : "primary")}
         </div>
       </section>
       <aside class="map"><h2>Spurningayfirlit</h2>
-        <div class="numbers">${s.items.map((it, i) => {
-          const id = it.id;
-          const done = s.answers[id] != null;
-          const seen = s.done || s.locked[id];
-          const state = seen ? correct(s, id) ? "right" : "wrong" : done ? "selected" : "";
-          const label = seen && done ? (state === "right" ? "rétt" : "rangt") : done ? "svarað" : "ósvarað";
-          return `<button type="button" class="${state}" data-action="jump:${i}" aria-label="Spurning ${i+1}, ${label}${s.flags[id] ? ", merkt" : ""}" ${s.pos === i ? 'aria-current="step"' : ""}>${i+1}${s.flags[id] ? '<span aria-hidden="true">★</span>' : ""}</button>`;
-        }).join("")}</div>
-        <div class="key">${s.done ? `<span><i class="right"></i>Rétt</span><span><i class="wrong"></i>Rangt eða ósvarað</span>` : `<span><i class="selected"></i>Svarað</span><span><i></i>Ósvarað</span>`}<span>★ Merkt (${flagged(s)})</span></div>
+        ${questionMap(s)}
         <div class="actions">${s.done ? button("mistake","Næsta villa","", !missed(s).length) : button("empty","Næsta ósvaraða","",count===size)}
         ${flagged(s) ? button("marked","Næsta merkta") : ""}
-        ${s.done ? "" : button("submit",s.part ? "Skila prófi" : "Ljúka lotu","primary")}</div>
+        ${s.done || last ? "" : button("submit", submitLabel)}</div>
       </aside>
     </div>
-    <p class="note">${s.done ? "Veldu númer til að lesa lausn og sjá heimild." : s.part ? "Svör vistast sjálfkrafa. Tíminn heldur áfram þótt þú farir af síðunni." : "Staðfest svar læsist og skýring birtist. Þú getur sleppt spurningu og komið aftur að henni."}</p>`;
+    <p class="note">${s.done ? "Veldu númer til að lesa lausn og sjá heimild." : s.part ? "Tíminn heldur áfram þótt þú farir af síðunni. Lausnir birtast eftir skil." : "Þegar þú velur „Athuga svar“ læsist svarið og skýring birtist. Þú getur sleppt spurningu og komið aftur að henni."}</p>`;
 }
 function report(s) {
   const wrong = missed(s);
@@ -230,7 +247,7 @@ function report(s) {
   return `<p class="over">${s.part ? "Æfingapróf" : "Æfing"} · ${s.title}</p><h1>Niðurstöður</h1>
     ${s.auto ? `<p class="guide">Tíminn rann út. Vefurinn skilaði skráðum svörum sjálfkrafa.</p>` : ""}
     <section class="score"><b>${number}</b><div><h2>${score} rétt af ${total}</h2>
-      <p>${answered(s) - score} röng svör · ${total - answered(s)} ósvarað</p>
+      <p>${answered(s) - score} röng · ${total - answered(s)} ósvarað</p>
       ${s.part ? `<p>${grade(s) >= 5 ? "Lágmarki prófhlutans náð" : "Undir lágmarkinu 5,0"} · Vegin æfingaeinkunn</p>` : ""}</div>
     </section>
     ${s.part ? combined() : ""}
@@ -242,6 +259,8 @@ function report(s) {
         ${wrong.length ? button("review:errors","Skoða villur") + button("retry","Æfa aftur (" + wrong.length + ")") : ""}
         ${flagged(s) ? button("review:flags","Skoða merktar") : ""}
         <a href="#yfirlit">Til baka í yfirlit</a></div>
+      <h2 class="review-heading">Veldu spurningu til að sjá lausn</h2>
+      ${questionMap(s, true)}
       <p class="note">${s.part ? "Ósvaraðar spurningar gefa engin stig. Enduræfing á villum breytir ekki prófeinkunn." : "Þessi lota hefur engin áhrif á prófeinkunnir."}</p>
     </section>`;
 }
@@ -259,7 +278,7 @@ function render(restoreFocus = true) {
     : page === "krofur" ? rules() : home();
   document.title = (active?.title || (page === "krofur" ? "Prófkröfur" : "Verðbréfaréttindi")) + " · Prófæfingar";
   if (restoreFocus) {
-    main.focus({preventScroll:true});
+    (get("question-title") || main).focus({preventScroll:true});
     window.scrollTo(0,0);
   }
 }
@@ -313,7 +332,7 @@ main.addEventListener("click", event => {
     const p = Number(arg);
     const ids = groups(p).flatMap(t => t.questions.map(q => q.id));
     if (cmd === "exam") return start(p, ids, parts[p]);
-    return start(0, shuffled(ids).slice(0,10), parts[p]);
+    return start(0, shuffled(ids).slice(0, course.practiceSize), parts[p]);
   }
   if (cmd === "practice") {
     const group = topics.find(t => t.id === get("area").value);
@@ -324,7 +343,8 @@ main.addEventListener("click", event => {
   if (timeUp(s)) return tick();
   const id = s.items[s.pos].id;
   if (cmd === "review" && s.done) {
-    s.pos = Math.max(0, s.items.findIndex(i => arg === "all" || (arg === "errors" ? !correct(s, i.id) : s.flags[i.id])));
+    if (/^\d+$/.test(arg) && s.items[Number(arg)]) s.pos = Number(arg);
+    else s.pos = Math.max(0, s.items.findIndex(i => arg === "all" || (arg === "errors" ? !correct(s, i.id) : s.flags[i.id])));
     save(s);
     return go(s.key + "/svar");
   }
@@ -342,17 +362,22 @@ main.addEventListener("click", event => {
       go(s.key);
     };
     const remaining = s.items.length - answered(s);
-    return ask(s.part ? "Skila prófi?" : "Ljúka lotu?",
-      `Þú hefur svarað ${answered(s)} af ${s.items.length} spurningum. ${remaining ? 'Ósvaraðar spurningar gefa engin stig. ' : ''}${flagged(s) ? 'Þú hefur merkt ' + flagged(s) + ' til skoðunar. ' : ''}Eftir skil er svörum læst.`,
-      s.part ? "Skila prófi" : "Ljúka lotu", submit);
+    return ask(s.part ? "Skila prófi?" : "Skila lotu?",
+      `Svarað ${answered(s)} af ${s.items.length} · Ósvarað ${remaining} · Merkt ${flagged(s)}\n\n` +
+      (remaining ? "Ósvaraðar spurningar gefa engin stig. " : "") +
+      "Þegar þú skilar læsast svörin og lausnirnar birtast.",
+      "Skila og sjá niðurstöður", submit, "Halda áfram að svara");
   }
   if (cmd === "flag") s.flags[id] = !s.flags[id];
   if (cmd === "clear" && !s.locked[id]) delete s.answers[id];
   if (cmd === "check" && !s.part && s.answers[id] != null) s.locked[id] = true;
   save(s);
   render(false);
-  if (cmd === "check") main.querySelector(".explain")?.scrollIntoView({block:"nearest"});
-  else main.querySelector(cmd === "flag" ? ".flag" : "input")?.focus({preventScroll:true});
+  if (cmd === "check") {
+    const result = main.querySelector(".explain");
+    result?.focus({preventScroll:true});
+    result?.scrollIntoView({block:"nearest"});
+  } else main.querySelector(cmd === "flag" ? ".flag" : "input")?.focus({preventScroll:true});
 });
 window.addEventListener("hashchange", () => render());
 window.addEventListener("pageshow", tick);

@@ -1,5 +1,17 @@
 "use strict";
 
+const syllabus = "https://www.stjornarradid.is/library?itemid=22677171-2eab-4f75-89de-a9b1f14b97b2&type=pdf";
+const notice = "https://www.stjornarradid.is/library?itemid=d9213cee-a428-11f0-b896-005056bcde1f&type=pdf";
+const course = {
+  minutes: 180,
+  practiceSize: 10,
+  origin: "Frumsamdar krossaspurningar",
+  aids: {
+    1: "Prentuð lög, reglugerðir, reglur Seðlabankans og Kauphallar Íslands og leiðbeinandi tilmæli. Aðeins má undirstrika eða merkja með áherslupenna.",
+    2: "Pappírsgögn, vasareiknir og nýtt autt Excel-skjal án fyrirfram vistaðra gagna, sniðmáta, fjölva eða viðbóta."
+  }
+};
+
 // Vægi er hlutfall innan prófhluta. Auðkenni spurninga eru notuð við vistun.
 const topics = [
   { id: "reg", part: 1, title: "Lög og reglur á fjármálamarkaði", weight: 70, questions: [

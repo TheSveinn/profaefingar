@@ -128,9 +128,25 @@ legend { padding: 0; font-size: clamp(1.11rem,2vw,1.29rem); line-height: 1.45; m
 .result span { text-align: right; }
 .details .actions { margin-top: 1.4rem; }
 .details a { margin: .55rem; }
-dialog { width: min(30rem,calc(100% - 2rem)); color: var(--ink); }
+dialog { color: var(--ink); }
 dialog::backdrop { background: #0c2c26a6; }
-dialog p { margin: 1rem 0 1.4rem; }
+dialog p { margin: 1rem 0 1.4rem; white-space: pre-line; }
+dialog .actions > button { flex: 1 1 auto; }
+dialog { width: min(34rem, calc(100% - 2rem)); }
+.format { margin: 0 0 1.35rem; }
+.practice .resume { margin-bottom: .8rem; }
+#question-title:focus-visible, .explain:focus-visible { outline-offset: .3rem; border-radius: .18rem; }
+.details .review-heading { margin: 1.8rem 0 .95rem; font-size: 1.14rem; }
+.details .numbers { grid-template-columns: repeat(auto-fit, minmax(2.6rem, 1fr)); }
+.numbers button small { position: absolute; top: 0; right: .13rem; font-size: .72rem; font-weight: 700; color: inherit; line-height: 1; margin: 0; }
+.key i { display: inline-grid; place-content: center; width: 1rem; height: 1rem; font-weight: bold; font-style: normal; }
+.numbers button span { left: -.26rem; right: auto; }
+.numbers button:focus-visible { outline: 3px solid #297aa1; outline-offset: 2px; }
+.work, .map, .details, .answer span, .practice > div, .head > div { min-width: 0; overflow-wrap: anywhere; }
+@media(max-width: 24rem) {
+  .map .numbers, .details .numbers { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .navrow button, .actions button { flex-grow: 1; }
+}
 @media(max-width: 58rem) {
   .workspace { grid-template-columns: minmax(0,1fr); }
   .numbers { grid-template-columns: repeat(10,1fr); }
