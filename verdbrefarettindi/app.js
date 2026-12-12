@@ -85,12 +85,12 @@ function go(page) {
   if (location.hash === "#" + page) render();
   else location.hash = page;
 }
-function start(part, ids, title) {
+function start(part, ids, title, chapter = null) {
   const key = part ? "prof" + part : "lotan";
   const old = sessions[key];
   const launch = () => {
     const items = shuffled(ids).map(id => ({id, order: shuffled([0, 1, 2, 3])}));
-    save({key, part, title, items, answers: {}, flags: {}, locked: {}, pos: 0,
+    save({key, part, title, chapter, items, answers: {}, flags: {}, locked: {}, pos: 0,
       deadline: part ? Date.now() + duration : null, done: false, auto: false});
     go(key);
   };
@@ -140,7 +140,8 @@ function home() {
   const s = sessions.lotan;
   return `<div class="intro"><div><p class="over">Prófæfingar · 2026–2027</p><h1>Verðbréfaréttindi</h1>
     <p class="lead">${course.origin} · Eitt rétt svar við hverri spurningu.</p></div>
-    <a class="meta" href="#krofur">Prófsefnislýsing · 29. útgáfa →</a></div>
+    <div class="home-links"><a class="book-cta" href="#lesefni"><b>Lesefni · ${chapters.length} kaflar →</b><small>Frumheimildir og skýringar á einföldu máli</small></a>
+    <a class="meta" href="#krofur">Prófsefnislýsing · 29. útgáfa →</a></div></div>
     ${combined()}
     <p class="format"><b>Próf</b> með yfirferð eftir skil · <b>Æfing</b> án tímamarka með skýringu þegar þú velur „Athuga svar“.</p>
     <div class="grid">${card(1)}${card(2)}</div>
@@ -167,14 +168,14 @@ function rules() {
     <li>${link("https://www.althingi.is/lagas/nuna/2021115.html","Lög um markaði fyrir fjármálagerninga nr. 115/2021")}</li>
     <li>${link("https://files.reglugerd.is/pdf/1125-2021/current","Reglugerð nr. 1125/2021 um verðbréfaréttindi")}</li></ul>
     <p>Lagatenglar í lausnum vísa í lagasafn Alþingis, meðal annars ákvæðin sem lögfesta viðeigandi EES-reglugerðir. Í viðskiptafræði vísar hver lausn á efnislið í prófsefnislýsingunni.</p>
-    <a href="#yfirlit">Til baka í prófayfirlit</a></section>`;
+    <div class="actions"><a href="#lesefni">Lesefni og frumheimildir</a><a href="#yfirlit">Til baka í prófayfirlit</a></div></section>`;
 }
 
 function reviewText(s, q) {
   const right = correct(s, q.id);
   return `<div class="explain ${right ? "good" : "alert"}" tabindex="-1" role="status"><strong>${right ? "Rétt svar" : s.answers[q.id] == null ? "Ósvarað" : "Rangt svar"} · ${q.title}</strong>
     ${right ? "" : `<p>Rétt svar er <b>${q.options[q.solution]}</b></p>`}
-    <p>${q.why}</p>${link(q.url, q.source)}</div>`;
+    <p>${q.why}</p>${link(q.url, q.source)}${reader.review(s,q)}</div>`;
 }
 function questionMap(s, fromReport = false) {
   const numbers = s.items.map(({id}, i) => {
@@ -258,25 +259,26 @@ function report(s) {
       <div class="actions">${button("review:all","Yfirfara öll svör","primary")}
         ${wrong.length ? button("review:errors","Skoða villur") + button("retry","Æfa aftur (" + wrong.length + ")") : ""}
         ${flagged(s) ? button("review:flags","Skoða merktar") : ""}
-        <a href="#yfirlit">Til baka í yfirlit</a></div>
+        ${reader.returnLink(s)}<a href="#yfirlit">Til baka í yfirlit</a></div>
       <h2 class="review-heading">Veldu spurningu til að sjá lausn</h2>
       ${questionMap(s, true)}
       <p class="note">${s.part ? "Ósvaraðar spurningar gefa engin stig. Enduræfing á villum breytir ekki prófeinkunn." : "Þessi lota hefur engin áhrif á prófeinkunnir."}</p>
     </section>`;
 }
 
+const reader = createReader();
 let active = null;
 function render(restoreFocus = true) {
   for (const s of Object.values(sessions)) if (timeUp(s)) finish(s, true);
-  const [page, mode] = location.hash.slice(1).split("/");
+  const [page, mode, from] = location.hash.slice(1).split("/");
   active = slots.includes(page) ? sessions[page] : null;
   for (const a of document.querySelectorAll("nav a")) {
     if (a.hash === "#" + (page || "yfirlit")) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   }
   main.innerHTML = active ? active.done && mode !== "svar" ? report(active) : sessionView(active)
-    : page === "krofur" ? rules() : home();
-  document.title = (active?.title || (page === "krofur" ? "Prófkröfur" : "Verðbréfaréttindi")) + " · Prófæfingar";
+    : page === "lesefni" ? reader.view(mode, from) : page === "krofur" ? rules() : home();
+  document.title = (active?.title || (page === "lesefni" ? reader.title(mode) : page === "krofur" ? "Prófkröfur" : "Verðbréfaréttindi")) + " · Prófæfingar";
   if (restoreFocus) {
     (get("question-title") || main).focus({preventScroll:true});
     window.scrollTo(0,0);
@@ -390,7 +392,7 @@ window.addEventListener("storage", event => {
     if (!valid(s, key)) return;
     sessions[key] = s;
     if (active?.key === key && confirmBox.open) confirmBox.close("cancel");
-    if (!active || active.key === key) render(false);
+    if ((!active && !location.hash.startsWith("#lesefni")) || active?.key === key) render(false);
   } catch { get("warning").hidden = false; }
 });
 document.addEventListener("visibilitychange", tick);
