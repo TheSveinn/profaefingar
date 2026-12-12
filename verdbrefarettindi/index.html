@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="is">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d35">
+  <meta name="description" content="Tvö æfingapróf í verðbréfaréttindum með lagatilvísunum, reiknidæmum og yfirferð eftir efnisflokkum.">
+  <title>Verðbréfaréttindi · Prófæfingar</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="spurningar.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Fara í efni</a>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="#yfirlit">
+        <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40">
+          <rect width="40" height="40" rx="10" fill="#173d35"/>
+          <path d="M8 29V10M8 29H32" stroke="#9cc6b4" fill="none" stroke-width="1.5"/>
+          <path d="m12 23 6-7 5 4 8-10" stroke="#f2d99c" fill="none" stroke-width="2.5"/>
+        </svg>
+        <span>Prófæfingar<small>Verðbréfaréttindi</small></span>
+      </a>
+      <nav aria-label="Aðalvalmynd">
+        <a href="#yfirlit">Yfirlit</a>
+        <a href="#krofur">Prófkröfur</a>
+        <a href="../index.html" class="hub">Öll námskeið</a>
+      </nav>
+    </div>
+  </header>
+  <p role="status" id="warning" class="wrap" hidden>Ekki tókst að vista í vafranum. Svörin haldast meðan þessi flipi er opinn.</p>
+  <main class="wrap" id="main" tabindex="-1">
+    <noscript>Virkjaðu JavaScript í vafranum til að leysa prófin.</noscript>
+  </main>
+  <footer class="wrap"><span>Sjálfstæður æfingavefur · Verðbréfaréttindi</span><a href="#krofur">Prófkröfur og heimildir</a></footer>
+  <dialog id="confirm" aria-labelledby="heading" aria-describedby="message">
+    <form method="dialog">
+      <h2 id="heading"></h2>
+      <p id="message"></p>
+      <div class="actions">
+        <button value="cancel" autofocus>Til baka</button>
+        <button value="accept" class="primary" id="accept">Staðfesta</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
