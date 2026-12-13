@@ -85,7 +85,25 @@ function shuffle(array){
   }
   return a;
 }
-function draw(topic,n){return shuffle(pool(topic)).slice(0,n);}
+function draw(topic,n){
+  // Dreifum afbrigðum sama verkefnis á ólíkar umferðir.
+  const groups=new Map();
+  for(const id of shuffle(pool(topic))){
+    const tag=questions[id].family||id;
+    if(!groups.has(tag))groups.set(tag,[]);
+    groups.get(tag).push(id);
+  }
+  const list=[];
+  while(list.length<n && groups.size){
+    for(const tag of shuffle([...groups.keys()])){
+      const group=groups.get(tag);
+      list.push(group.pop());
+      if(!group.length)groups.delete(tag);
+      if(list.length===n)break;
+    }
+  }
+  return list;
+}
 function choose(mode,size=10) {
   if(mode==="prof"){
     // Nálgun á dreifingu skólafaga 2026 í 21 spurningu.
@@ -137,7 +155,7 @@ function overview(){
   return `<section class="hero"><div>
     <p class="over">${icon("calendar")} ${exam.date} &nbsp;·&nbsp; HÍ</p>
     <h1>Inntökupróf í læknisfræði</h1>
-    <p class="lead">${ids.length-pool("sid").length}&nbsp;krossaspurningar, ${pool("sid").length}&nbsp;siðfræðitilvik og ${topics.length}&nbsp;leskaflar.</p>
+    <p class="lead">${ids.length.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}&nbsp;verkefni í ${topics.length}&nbsp;efnisflokkum<br>${ids.length-pool("sid").length}&nbsp;krossaspurningar og ${pool("sid").length}&nbsp;siðfræðitilvik.</p>
     </div>${helix()}</section>
     ${s?`<section class="resume between"><div><strong>${titleOf(s.mode)}</strong>
       <p>${totalDone(s)} af ${s.ids.length} svarað ${clock(s)}</p></div><a class="primary button" href="#lota">Halda áfram ${arrow}</a></section>`:""}
@@ -239,20 +257,21 @@ function about(){
     <p class="extra"><a href="#itarefni">Ítarefni á íslensku í öllum greinum</a></p>
     <h2>Um æfingarnar</h2>
     <p>Þessi sjálfstæði vefur er óháður HÍ. Kaflarnir eru stutt upprifjun á völdum atriðum. HÍ gefur ekki út fastan bókalista. Hér eru frumsamin verkefni og eigið sjálfsmat, auk tengla í útgefin sýnishorn og ítarefni. Æfingaeinkunn spáir ekki fyrir um inngöngu.</p>
+    <p>Við hvert svar í yfirferð eru tenglar í leskafla eða heimildir um efnið. Í lesskilningi byggist lausnin á texta dæmisins. Sum verkefni reyna á sömu aðferð með öðrum tölum eða á sama hugtak í ólíku samhengi. Í hverri grein dregur vefurinn fyrst eitt úr hverjum slíkum hópi áður en önnur afbrigði koma til greina.</p>
     <p>Vafrinn geymir lestrarstöðu, opna lotu og síðustu niðurstöður á þessu tæki. Skrifaðu aðeins um tilbúin tilvik og slepptu persónuupplýsingum.</p>
     </article>`;
 }
 
 function setup(mode){
   const mock=mode==="prof", essay=mode==="sid";
-  const count=mock?exam.sections.reduce((n,v)=>n+v.size,0):Math.min(10,pool(mode).length);
+  const count=mock?exam.sections.reduce((n,v)=>n+v.size,0):Math.min(essay?4:10,pool(mode).length);
   return `<article class="paper reading">
     <a href="#${mock?"yfirlit":"efni"}" class="inline">${icon("back")} Til baka</a>
     <h1 class="page">${titleOf(mode)}</h1>
     <p>${mock?`Þú færð ${count-1} krossaspurningar og eitt stutt siðfræðitilvik. Lausnir og sjálfsmat birtast eftir skil. Þetta er stytt æfing með vægi úr prófi HÍ ${exam.referenceYear}.`:
-      essay?`${count} stuttar ritspurningar án tímamarka. Berðu svörin saman við sýnisvör og mettu hvert svar eftir fimm atriðum eftir skil.`:
+      essay?`Skrifaðu stutt svar við hverju tilviki. Engin tímamörk eru í lotunni. Eftir skil sérðu sýnisvör og metur hvert svar eftir fimm atriðum.`:
       `Veldu einn valkost í hverri spurningu og ýttu á „Athuga svar“ til að fá skýringu. Þá læsist svarið. Engin tímamörk eru í þessari lotu.`}</p>
-    ${mock||essay?"":`<label class="size">Fjöldi krossaspurninga <select id="size">${[...new Set([5,10,pool(mode).length])].filter(n=>n<=pool(mode).length).map(n=>`<option value="${n}" ${n===count?"selected":""}>${n===pool(mode).length?"Allar ("+n+")":n}</option>`).join("")}</select></label>`}
+    ${mock?"":`<label class="size">${essay?"Fjöldi tilvika":"Fjöldi krossaspurninga"} <select id="size">${[...new Set([...(essay?[1,4]:[5,10,20,40,80]),pool(mode).length])].filter(n=>n<=pool(mode).length).map(n=>`<option value="${n}" ${n===count?"selected":""}>${n===pool(mode).length?(essay?"Öll":"Allar")+" ("+n+")":n}</option>`).join("")}</select></label>`}
     ${mock?`<div class="scroll"><table><thead><tr><th>Prófhluti</th><th>Verkefni</th><th>Vægi</th></tr></thead>
       <tbody>${exam.sections.map(s=>`<tr><th scope="row">${s.title}</th><td>${s.size}</td><td>${s.weight}%</td></tr>`).join("")}</tbody></table></div>
       <p>Dreginn er 21 kross úr sjóði níu námsgreina með svipaðri dreifingu og í prófinu ${exam.referenceYear}. Hver kross innan sama hluta vegur jafnt. Sjálfsmat í siðfræði gildir 10% og viðmið HÍ er 5,0 að meðaltali.</p>`:""}
@@ -317,15 +336,32 @@ function tick(){
 function map(s,review){
   return `<div class="between"><h2 id="map-title" tabindex="-1">Spurningayfirlit</h2><span>${totalDone(s)}/${s.ids.length}</span></div>
     <progress value="${totalDone(s)}" max="${s.ids.length}" aria-label="Svarað"></progress>
+    ${review?'<a class="button" href="#nidurstodur">Sjá niðurstöður</a>':btn("Skila lotu","submit")}
     <div class="numbers">${s.ids.map((id,i)=>{
       const [code,label]=status(s,id,review);
       return btn(i+1,"jump:"+i,code,`aria-label="Spurning ${i+1}, ${label}" title="${label}" ${i===s.index?'aria-current="step"':""}`);
     }).join("")}</div>
-    <p class="meta">${s.ids.length-totalDone(s)} ósvarað · ${totalDone(s)} svarað</p>
-    ${review?'<a class="button" href="#nidurstodur">Sjá niðurstöður</a>':btn("Skila lotu","submit")}`;
+    <p class="meta">${s.ids.length-totalDone(s)} ósvarað · ${totalDone(s)} svarað</p>`;
+}
+function centerNumber(){
+  const grid=$("#map .numbers");
+  const here=grid?.querySelector("[aria-current]");
+  if(!here || grid.scrollHeight<=grid.clientHeight)return;
+  grid.scrollTop=here.offsetTop-(grid.clientHeight-here.offsetHeight)/2;
+}
+function referenceLinks(q){
+  const links=(q.references||[]).map(([name,url])=>{
+    if(url)return external(esc(url),esc(name));
+    const label=subjects[q.subject].parts[q.part-1][0];
+    return `<a href="#lesa/${q.subject}/${q.part}">${esc(label)} · leskafli</a>`;
+  });
+  if(!links.length)return "";
+  return `<div class="sources-used"><strong>${links.length>1?"Heimildir":"Heimild"}</strong>
+    <ul>${links.map(l=>`<li>${l}</li>`).join("")}</ul></div>`;
 }
 function updateMap(s){
   $("#map").innerHTML=map(s,false);
+  centerNumber();
   $("#status").textContent=status(s,s.ids[s.index])[1];
 }
 function answerBox(s,q,review){
@@ -335,7 +371,7 @@ function answerBox(s,q,review){
       <p class="meta">Skrifaðu frá sjónarhóli heilbrigðisstarfsmanns. Matsatriði birtast eftir skil. Slepptu persónuupplýsingum.</p>`;
     const seen=s.marks[id], draft=s.drafts?.[id];
     return `<h3>Þitt svar</h3><p class="own">${answered(s,id)?esc(selection):"Ósvarað · 0 stig"}</p>
-      <div class="example"><h3>Dæmi um svar</h3><p>${q.model}</p></div>
+      <div class="example"><h3>Dæmi um svar</h3><p>${q.model}</p>${referenceLinks(q)}</div>
       <fieldset class="criteria"><legend>Sjálfsmat · 2 stig fyrir hvert atriði</legend>
       ${q.criteria.map((c,i)=>`<label class="tick"><input type="checkbox" value="${i}" ${(draft||seen)?.includes(i)?"checked":""} ${answered(s,id)?"":"disabled"}>${c}</label>`).join("")}</fieldset>
       ${answered(s,id)?`<div class="actions">${btn("Vista sjálfsmat","mark","primary")}<span id="markStatus" role="status">${draft?"Óstaðfest mat":seen?`Skráð · ${essayScore(s,id)}/10`:"Bíður sjálfsmats"}</span></div>`:""}`;
@@ -350,7 +386,7 @@ function answerBox(s,q,review){
       <span class="letter" aria-hidden="true">${"ABCD"[i]}</span>
       <span><span${groupLang}>${q.options[index]}</span>${label?`<strong class="answerTag">${label}</strong>`:""}</span></label>`;
     }).join("")}</fieldset>
-    ${locked?`<section class="example" id="feedback" tabindex="-1"><h3>${status(s,id,review)[1]} · ${selection===q.correct?1:0}/1</h3><p>${q.explanation}</p></section>`:
+    ${locked?`<section class="example" id="feedback" tabindex="-1"><h3>${status(s,id,review)[1]} · ${selection===q.correct?1:0}/1</h3><p>${q.explanation}</p>${referenceLinks(q)}</section>`:
     s.mode!=="prof"?btn("Athuga svar","check","primary",selection==null?"disabled":""):
     `<p class="meta">Yfirferð hefst eftir skil. Eitt stig fyrir rétt svar, enginn frádráttur.</p>`}`;
 }
@@ -431,6 +467,7 @@ function render(focus){
   else if((page==="nidurstodur"||page==="lota") && state.last)html=results(state.last);
   else html=overview();
   main.innerHTML=html;
+  centerNumber();
   document.querySelectorAll("nav a").forEach(a=>{
     if(a.hash==="#"+nav)a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
@@ -444,6 +481,7 @@ function render(focus){
   else window.scrollTo(0,0);
 }
 document.addEventListener("click",event=>{
+  if(event.target.closest(".skip")){event.preventDefault();main.focus();return;}
   const button=event.target.closest("[data-act]");
   if(!button || tick())return;
   const [act,param]=button.dataset.act.split(":");
@@ -473,6 +511,7 @@ document.addEventListener("click",event=>{
     $("#markStatus").textContent=`Sjálfsmat skráð · ${essayScore(s,id)}/10`;
     $("#status").textContent=status(s,id,true)[1];
     $("#map").innerHTML=map(s,true);
+    centerNumber();
   }
 });
 main.addEventListener("input",event=>{

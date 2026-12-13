@@ -17,7 +17,7 @@ add("nat-02",1,"Hvaða leið fer prótein sem er myndað á hrjúfu frymisneti o
 add("nat-03",1,"Hvar í heilkjörnungafrumu fer öndunarkeðja loftháðrar frumuöndunar fram?",
   ["Á innri himnu hvatbera","Í kjarnakorni","Á ríbósómi","Í Golgikerfi"],
   "Prótein í innri himnu hvatbera mynda róteindastigul sem knýr ATP-myndun.");
-add("nat-04",1,"Jónir fara um opin jónagöng í sömu átt og rafefnastigullinn liggur. Hvað kallast flutningurinn?",
+add("nat-04",1,"Jónir fara um opin jónagöng niður rafefnastigul sinn. Hvað kallast flutningurinn?",
   ["Auðveldað flæði","Virk dæling","Osmósa","Innfrumun"],
   "Göngin auðvelda jónum óvirkan flutning niður stigulinn. Osmósa lýsir flutningi vatns.");
 add("nat-05",1,"Græn planta er geymd í algjöru myrkri í stuttan tíma. Hvaða ferli getur áfram losað CO₂ í lifandi frumum hennar?",
@@ -28,7 +28,7 @@ add("nat-06",2,"Í tvíþátta DNA eru 18% basanna gúanín. Hvert er hlutfall a
   "C er jafn algengt og G. Eftir standa 100 − 2 · 18 = 64% fyrir A og T saman, svo A er 32%.");
 add("nat-07",2,"Lesið er af DNA-móti 3′–TAC GGA–5′ við umritun. Hvaða RNA-röð verður til?",
   ["5′–AUG CCU–3′","5′–UAC GGA–3′","5′–ATG CCT–3′","5′–UCC GUA–3′"],
-  "Raðirnar eru andstefna. A í DNA parast við U í RNA, T við A og G við C.");
+  "DNA- og RNA-þræðirnir liggja í gagnstæðar áttir. A í DNA parast við U í RNA, T við A og G við C.");
 add("nat-08",2,"Lífvera er með 16 litninga í tvílitna líkamsfrumu. Hve margir litningar eru í hverri kynfrumu að eðlilegri meiósu lokinni?",
   ["8","4","16","32"],
   "Meiósa helmingar litningafjölda. Úr 2n = 16 fæst n = 8.");
@@ -56,7 +56,7 @@ add("nat-15",3,"Hvað knýr beint flæði súrefnis úr lungnablöðrum yfir í 
 add("nat-16",3,"Hvaða viðbragð er dæmi um neikvæða afturvirkni eftir að styrkur glúkósa í blóði hækkar?",
   ["Aukin losun insúlíns og aukin upptaka glúkósa í vöðva","Aukið niðurbrot glýkógens í lifur og losun glúkósa","Minni upptaka glúkósa í vöðva","Aukin losun glúkósa frá lifur vegna glúkagons"],
   "Neikvæð afturvirkni vegur á móti hækkuninni. Insúlín stuðlar að upptöku og geymslu glúkósa.");
-add("nat-17",3,"Hvaða breytingu má búast við þegar verkun ADH í safnrásum nýrna eykst, að öðru óbreyttu?",
+add("nat-17",3,"Við hvaða breytingu má búast þegar verkun ADH í safnrásum nýrna eykst, að öðru óbreyttu?",
   ["Minna rúmmál og þéttara þvag","Meira rúmmál og þynnra þvag","Minni endurupptaka vatns","Óbreytt vatnsflæði en engin síun"],
   "ADH eykur gegndræpi safnrása fyrir vatni. Meira vatn fer þá aftur í blóð og minna skilst út.");
 add("nat-18",4,"Framleiðendur binda 80.000 kJ á ári. 10% orkunnar flytjast á næsta þrep í hvert skipti. Hve mikil orka berst til annars stigs neytenda á ári?",
@@ -298,7 +298,7 @@ add("rok-01",1,"Öll rit í safni A hafa verið skráð. Ritið X hefur ekki ver
 add("rok-02",1,"Allir sem tóku námskeiðið fengu kort. Jóna fékk kort. Hvað má fullyrða um þátttöku hennar út frá þessum upplýsingum?",
   ["Hún gæti hafa tekið námskeiðið eða fengið kort á annan hátt","Hún tók námskeiðið örugglega","Hún tók örugglega ekki námskeiðið","Aðeins Jóna tók námskeiðið"],
   "Fullyrðingin útilokar enga aðra leið til að fá kort. Ályktun í hina áttina krefst viðbótarforsendu.");
-add("rok-03",1,"Sumir sundmenn eru hlauparar. Allir hlauparar í hópnum æfa á miðvikudögum. Hvað hlýtur að vera satt um þennan hóp?",
+add("rok-03",1,"Í hópnum eru sumir sundmenn einnig hlauparar. Allir hlauparar í hópnum æfa á miðvikudögum. Hvað hlýtur að vera satt um þennan hóp?",
   ["Einhverjir sundmenn æfa á miðvikudögum","Allir sundmenn eru hlauparar","Enginn hlaupari syndir","Allir sem æfa á miðvikudögum eru sundmenn"],
   "Sundmennirnir sem eru líka hlauparar hljóta að mæta á miðvikudögum samkvæmt seinni forsendunni.");
 add("rok-04",2,"Hlutfall hækkar úr 12% í 15%. Hver er hlutfallsleg aukning miðað við upphafsgildið?",

@@ -218,3 +218,12 @@ ul.resources li { line-height:1.4; padding:.7rem 0; margin:0; border-bottom:1px 
 .resources a,.extra a { overflow-wrap:anywhere; }
 .resources small { margin-top:.18rem; }
 .extra { margin-top:1.3rem; font-size:.97rem; }
+/* Löng verkefnasöfn og heimildir í yfirferð. */
+#map .numbers { position:relative; padding:.45rem; margin:.6rem -.45rem; max-height:min(45vh,24rem); overflow-y:auto; }
+#map>button,#map>.button { margin-top:.5rem; }
+#focus:focus-visible,#feedback:focus-visible,main#main:focus-visible { outline:3px solid #3974b2; outline-offset:4px; }
+.sources-used { border-top:1px solid #bddbd3; margin-top:1rem; padding-top:.85rem; font-size:.93rem; overflow-wrap:anywhere; }
+.sources-used ul { margin:.35rem 0 0; padding:0; list-style:none; }
+.sources-used li+li { margin-top:.4rem; }
+.sources-used a { display:inline-block; text-decoration:underline; text-underline-offset:.15em; }
+#prompt,.option { overflow-wrap:anywhere; }
